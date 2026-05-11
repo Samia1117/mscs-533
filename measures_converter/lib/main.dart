@@ -1,12 +1,14 @@
-// Measures Converter App
-// MSCS-533 Assignment - Flutter conversion app using Dart
-// Converts between metric and imperial units for length and weight
+// Flutter Measures Converter App
+// Assignment 1 - MSCS-533
+// This app lets users convert between different units of measurement
+// Supports length units (meters, feet, miles, etc.) and weight units (kg, pounds, etc.)
 
 import 'package:flutter/material.dart';
 
+// entry point - just starts the app
 void main() => runApp(const ConverterApp());
 
-// Root widget - sets up the app theme and home page
+// this is the main app widget, sets up the theme and stuff
 class ConverterApp extends StatelessWidget {
   const ConverterApp({super.key});
 
@@ -16,12 +18,12 @@ class ConverterApp extends StatelessWidget {
       title: 'Measures Converter',
       theme: ThemeData(primarySwatch: Colors.blue),
       home: const ConverterPage(),
-      debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false, // hides the debug banner in the corner
     );
   }
 }
 
-// Stateful widget to hold the converter UI and logic
+// the main page of the app - needs to be stateful because the UI changes when user converts
 class ConverterPage extends StatefulWidget {
   const ConverterPage({super.key});
 
@@ -30,14 +32,15 @@ class ConverterPage extends StatefulWidget {
 }
 
 class _ConverterPageState extends State<ConverterPage> {
+  // controller to read whatever the user typed in the text field
   final TextEditingController _valueController = TextEditingController();
 
-  // Default units shown on load
+  // start with meters -> feet as the default selection
   String _fromUnit = 'meters';
   String _toUnit = 'feet';
-  String _result = '';
+  String _result = ''; // this holds the output text shown at the bottom
 
-  // All supported units - length (metric + imperial) and weight (metric + imperial)
+  // list of all the units we support - both metric and imperial
   final List<String> _units = [
     'meters',
     'kilometers',
@@ -52,18 +55,19 @@ class _ConverterPageState extends State<ConverterPage> {
     'ounces',
   ];
 
-  // Length units set - used to validate same-category conversion
+  // keeping track of which units are length vs weight
+  // this way we can show an error if someone tries to convert meters to pounds
   final Set<String> _lengthUnits = {
     'meters', 'kilometers', 'centimeters', 'feet', 'miles', 'inches', 'yards',
   };
 
-  // Weight units set - used to validate same-category conversion
   final Set<String> _weightUnits = {
     'kilograms', 'grams', 'pounds', 'ounces',
   };
 
-  // Convert input value to the base unit for its category
-  // Base unit for length = meters, base unit for weight = grams
+  // converts any unit to the "base" unit for that category
+  // for length the base is meters, for weight it's grams
+  // that way I only need to know each conversion factor once
   double _toBase(double value, String unit) {
     switch (unit) {
       case 'meters':      return value;
@@ -81,7 +85,7 @@ class _ConverterPageState extends State<ConverterPage> {
     }
   }
 
-  // Convert from the base unit to the target unit
+  // takes a value in the base unit and converts it to whatever unit we want
   double _fromBase(double base, String unit) {
     switch (unit) {
       case 'meters':      return base;
@@ -99,17 +103,16 @@ class _ConverterPageState extends State<ConverterPage> {
     }
   }
 
-  // Main conversion handler - validates input then performs conversion
+  // this runs when the user hits the Convert button
   void _convert() {
+    // make sure the user actually typed a number
     final double? input = double.tryParse(_valueController.text);
-
-    // Validate that the user entered a number
     if (input == null) {
       setState(() => _result = 'Please enter a valid number.');
       return;
     }
 
-    // Prevent cross-category conversions (e.g. meters to pounds)
+    // check that both units are in the same category (can't mix length and weight)
     final bool bothLength = _lengthUnits.contains(_fromUnit) && _lengthUnits.contains(_toUnit);
     final bool bothWeight = _weightUnits.contains(_fromUnit) && _weightUnits.contains(_toUnit);
     if (!bothLength && !bothWeight) {
@@ -117,21 +120,24 @@ class _ConverterPageState extends State<ConverterPage> {
       return;
     }
 
-    // Two-step conversion: input -> base unit -> target unit
-    final double base   = _toBase(input, _fromUnit);
+    // do the actual conversion: first go to base unit, then to the target unit
+    final double base = _toBase(input, _fromUnit);
     final double result = _fromBase(base, _toUnit);
 
+    // update the result text on screen
     setState(() {
       _result = '$input $_fromUnit are ${result.toStringAsFixed(3)} $_toUnit';
     });
   }
 
+  // clean up the text controller when this widget is removed
   @override
   void dispose() {
     _valueController.dispose();
     super.dispose();
   }
 
+  // builds the UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -148,7 +154,7 @@ class _ConverterPageState extends State<ConverterPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Input field for the numeric value to convert
+            // label + text field for the number the user wants to convert
             const Text('Value', style: TextStyle(fontSize: 18, color: Colors.grey)),
             TextField(
               controller: _valueController,
@@ -166,7 +172,7 @@ class _ConverterPageState extends State<ConverterPage> {
 
             const SizedBox(height: 20),
 
-            // Dropdown for the source unit
+            // dropdown to pick the unit we're converting FROM
             const Text('From', style: TextStyle(fontSize: 18, color: Colors.grey)),
             DropdownButton<String>(
               value: _fromUnit,
@@ -181,7 +187,7 @@ class _ConverterPageState extends State<ConverterPage> {
 
             const SizedBox(height: 20),
 
-            // Dropdown for the target unit
+            // dropdown to pick the unit we're converting TO
             const Text('To', style: TextStyle(fontSize: 18, color: Colors.grey)),
             DropdownButton<String>(
               value: _toUnit,
@@ -196,7 +202,7 @@ class _ConverterPageState extends State<ConverterPage> {
 
             const SizedBox(height: 30),
 
-            // Convert button triggers the conversion logic
+            // the convert button
             ElevatedButton(
               onPressed: _convert,
               style: ElevatedButton.styleFrom(
@@ -209,7 +215,7 @@ class _ConverterPageState extends State<ConverterPage> {
 
             const SizedBox(height: 30),
 
-            // Displays the conversion result
+            // shows the result after conversion (or an error message)
             Text(
               _result,
               style: const TextStyle(fontSize: 18, color: Colors.black87),
