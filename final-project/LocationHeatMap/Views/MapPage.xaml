@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
+             x:Class="LocationHeatMap.Views.MapPage"
+             Title="Heat Map">
+
+    <Grid RowDefinitions="*, Auto">
+
+        <!--
+            Base map view. The heat map overlay will be drawn on top of this
+            using a custom GraphicsView once we have location data coming in.
+        -->
+        <maps:Map x:Name="TheMap"
+                  Grid.Row="0"
+                  MapType="Street"
+                  IsScrollEnabled="True"
+                  IsZoomEnabled="True" />
+
+        <!-- TODO: add GraphicsView overlay for heat map rendering (next commit) -->
+
+        <!-- Controls at the bottom -->
+        <VerticalStackLayout Grid.Row="1" Padding="16" Spacing="8">
+            <Label x:Name="StatusLabel"
+                   Text="Not tracking"
+                   HorizontalOptions="Center"
+                   FontSize="13"
+                   TextColor="Gray" />
+            <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                <Button x:Name="StartButton"
+                        Text="Start Tracking"
+                        Clicked="OnStartClicked" />
+                <Button x:Name="StopButton"
+                        Text="Stop Tracking"
+                        Clicked="OnStopClicked"
+                        IsEnabled="False" />
+                <Button Text="Clear"
+                        Clicked="OnClearClicked"
+                        BackgroundColor="Red"
+                        TextColor="White" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+    </Grid>
+
+</ContentPage>
