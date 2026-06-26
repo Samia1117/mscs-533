@@ -3,24 +3,28 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
              x:Class="LocationHeatMap.Views.MapPage"
-             Title="Heat Map">
+             Title="Location Heat Map">
 
     <Grid RowDefinitions="*, Auto">
 
-        <!--
-            Base map view. The heat map overlay will be drawn on top of this
-            using a custom GraphicsView once we have location data coming in.
-        -->
-        <maps:Map x:Name="TheMap"
-                  Grid.Row="0"
-                  MapType="Street"
-                  IsScrollEnabled="True"
-                  IsZoomEnabled="True" />
+        <!-- Map + heat map overlay share the same cell so the overlay sits on top -->
+        <Grid Grid.Row="0">
+            <maps:Map x:Name="TheMap"
+                      MapType="Street"
+                      IsScrollEnabled="True"
+                      IsZoomEnabled="True" />
 
-        <!-- TODO: add GraphicsView overlay for heat map rendering (next commit) -->
+            <!--
+                Semi-transparent GraphicsView drawn over the map.
+                InputTransparent lets taps/gestures pass through to the map below.
+                Redraws whenever VisibleRegion changes (see code-behind).
+            -->
+            <GraphicsView x:Name="HeatMapOverlay"
+                          InputTransparent="True" />
+        </Grid>
 
-        <!-- Controls at the bottom -->
-        <VerticalStackLayout Grid.Row="1" Padding="16" Spacing="8">
+        <!-- Bottom control strip -->
+        <VerticalStackLayout Grid.Row="1" Padding="16,10" Spacing="6">
             <Label x:Name="StatusLabel"
                    Text="Not tracking"
                    HorizontalOptions="Center"
@@ -31,12 +35,16 @@
                         Text="Start Tracking"
                         Clicked="OnStartClicked" />
                 <Button x:Name="StopButton"
-                        Text="Stop Tracking"
+                        Text="Stop"
                         Clicked="OnStopClicked"
                         IsEnabled="False" />
                 <Button Text="Clear"
                         Clicked="OnClearClicked"
                         BackgroundColor="Red"
+                        TextColor="White" />
+                <Button Text="Seed Demo"
+                        Clicked="OnSeedDemoClicked"
+                        BackgroundColor="Gray"
                         TextColor="White" />
             </HorizontalStackLayout>
         </VerticalStackLayout>
